@@ -8,6 +8,7 @@ plugins {
 android {
     namespace = "com.rx.geminipro"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "com.rx.geminipro"
