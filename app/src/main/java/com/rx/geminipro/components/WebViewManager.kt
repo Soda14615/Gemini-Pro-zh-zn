@@ -61,6 +61,20 @@ class WebViewManager(
     private val errorUrl = "file:///android_asset/webview_error.html"
     private val spoofHeaders = mapOf("X-Requested-With" to "")
 
+    private val aiStudioLocalization: String? by lazy {
+        runCatching {
+            context.assets.open("aistudio-zh.js").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }.onFailure { Log.w(TAG, "Unable to load bundled AI Studio localization", it) }.getOrNull()
+    }
+
+    private fun injectAiStudioLocalization(view: WebView, url: String) {
+        val uri = Uri.parse(url)
+        if (uri.scheme != "https" || uri.host != "aistudio.google.com" || uri.port !in listOf(-1, 443)) return
+        if (view.url != url) return
+        aiStudioLocalization?.let { view.evaluateJavascript(it, null) }
+    }
+
+
     // --- Core WebView Clients and Listeners ---
 
     val webViewClient: WebViewClient = object : WebViewClient() {
@@ -89,6 +103,7 @@ class WebViewManager(
         """.trimIndent()
 
             view.evaluateJavascript(preventRevokeScript, null)
+            injectAiStudioLocalization(view, url)
 
             onPageFinished.invoke(view, url)
         }
